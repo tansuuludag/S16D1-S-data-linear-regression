@@ -1,39 +1,36 @@
+# Predicting NBA Win Rating with Linear Regression
 
-# Linear Regression
+How much of a player's win rating can we explain with minutes played, and what is missing?
 
-## Dataset’i indirin
+The data has 4,000 player records from 1977 to 2021. The target is `win_rating` (Wins Above Replacement): the extra wins a player brings compared to a replacement player.
 
-Dataset’e [buradan](https://wagon-public-datasets.s3.amazonaws.com/Machine%20Learning%20Datasets/NBA.csv) ulaşabilirsiniz.  
-Challenge notebook’unuzdan yalnızca pandas kullanarak bir DataFrame içine yükleyebilirsiniz 😉
+## Results
 
+All scores are averages from 5-fold cross-validation.
 
-## Dataset 🏀
+| Model | R² | RMSE (wins) |
+|---|---|---|
+| Minutes played | 0.56 | 2.30 |
+| Minutes + `do_ratio` | 0.63 | 2.10 |
+| **Minutes + `do_ratio` + interaction** | **0.87** | **1.26** |
 
-Dataset, 4000 NBA oyuncusunun istatistiklerini içerir, bunlar arasında:
+![Actual vs predicted win rating](images/actual_vs_predicted.png)
 
-- `season`: Oyuncunun oynadığı sezon (yıl)
-- `poss`: Oynanan possession sayısı
-- `mp`: Oynanan dakika sayısı
-- `do_ratio`: Oyuncunun savunma ve hücumda geçirdiği sürenin oranı; negatif değerler daha fazla savunma pozisyonunu ifade eder
-- `pacing`: Oyuncunun, 48 dakika başına takım possession’larına etkisi
-- `win_rating`: *Wins Above Replacement* rating’i; bir oyuncunun, aynı seviyedeki bir yedeğe kıyasla takıma kazandırdığı ek galibiyet sayısı
+The simple model gives star players at most about 10 wins, even when the real value is over 20. Adding the interaction (minutes × `do_ratio`) fixes most of this. A strong player adds more wins when he plays more minutes.
 
+## Modelling choices
 
-## Egzersiz
+- **`poss` was left out.** Its correlation with minutes is 0.995, so it repeats the same information.
+- **Cross-validation instead of one split.** The first model scored between 0.53 and 0.58 in the five folds, so the result does not depend on one lucky split.
 
-Bu egzersizde, oyuncuların win rating’i ile oynadıkları dakika sayısı arasındaki ilişkiyi modelleyeceksiniz.
+## Limits
 
-Bu süreçte şunları yapacaksınız:
+- `win_rating` may be calculated partly from minutes and efficiency. If so, part of the high R² reflects the formula behind the metric.
+- The results show a relationship, not a cause. Better players also get more minutes.
+- `do_ratio` is not reliable for players with only a few minutes.
 
-- Win rating, oynanan dakika sayısı ve diğer istatistikler arasındaki ilişkiyi görselleştirmek
-- K-Fold cross-validation kullanarak bir Linear Regression modelini değerlendirmek
-- Bir Linear Regression modeli eğitmek
-- Eğitilmiş modeli görselleştirmek
-- Modeli kullanarak yeni veriler için tahmin yapmak
+## Tools
 
+Python, pandas, scikit-learn, matplotlib, seaborn
 
-## Hadi Başlayalım!
-
-Egzersize başlamak için `jupyter notebook` içinde `Linear_Regression.ipynb` dosyasını açın ve talimatları takip edin.
-
-🚀 Sıra sizde!
+The notebook is in Turkish. The base exercise is from the Workintech Data Science program; section 6 is my own extension.
